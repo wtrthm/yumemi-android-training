@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
@@ -98,23 +99,25 @@ class MainActivity : ComponentActivity() {
         maxTemp: Int?,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = area ?: "--")
+            Text(text = area ?: stringResource(R.string.placeholder_no_data))
             Image(
                 painter = painterResource(id = weatherDrawableId),
-                contentDescription = "Weather Image",
+                contentDescription = stringResource(R.string.weather_image_description),
                 modifier = Modifier.fillMaxWidth(fraction = 0.5f)
                                    .aspectRatio(ratio = 1f),
                 colorFilter = ColorFilter.tint(color = weatherColor)
             )
             Row(modifier = Modifier.fillMaxWidth(fraction = 0.5f)) {
                 Text(
-                    text = minTemp?.let { "$it℃" } ?: "--",
+                    text = minTemp?.let { stringResource(R.string.temperature_celsius, it) }
+                        ?: stringResource(R.string.placeholder_no_data),
                     color = Color.Blue,
                     modifier = Modifier.weight(weight = 1f),
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = maxTemp?.let { "$it℃" } ?: "--",
+                    text = maxTemp?.let { stringResource(R.string.temperature_celsius, it) }
+                        ?: stringResource(R.string.placeholder_no_data),
                     color = Color.Red,
                     modifier = Modifier.weight(weight = 1f),
                     textAlign = TextAlign.Center
@@ -135,14 +138,14 @@ class MainActivity : ComponentActivity() {
                 shape = RoundedCornerShape(size = 4.dp),
                 contentPadding = PaddingValues(all = 8.dp)
             ) {
-                Text(text = "RELOAD")
+                Text(text = stringResource(R.string.button_reload))
             }
             Button(
                 onClick = { onNext() },
                 modifier = Modifier.weight(weight = 1f),
                 shape = RoundedCornerShape(size = 4.dp)
             ) {
-                Text(text = "NEXT")
+                Text(text = stringResource(R.string.button_next))
             }
         }
     }
@@ -162,10 +165,10 @@ class MainActivity : ComponentActivity() {
     private fun ErrorDialog(onDismiss: () -> Unit, onReload: () -> Unit) {
         AlertDialog(
             onDismissRequest = { onDismiss() },
-            title = { Text(text = "Error") },
-            text = { Text(text = "エラーが発生しました。") },
-            confirmButton = { TextButton(onClick = { onReload() }) { Text(text = "Reload") } },
-            dismissButton = { TextButton(onClick = { onDismiss() }) { Text(text = "Close") } },
+            title = { Text(text = stringResource(R.string.error_dialog_title)) },
+            text = { Text(text = stringResource(R.string.error_dialog_message)) },
+            confirmButton = { TextButton(onClick = { onReload() }) { Text(text = stringResource(R.string.error_dialog_reload)) } },
+            dismissButton = { TextButton(onClick = { onDismiss() }) { Text(text = stringResource(R.string.error_dialog_close)) } },
         )
     }
 

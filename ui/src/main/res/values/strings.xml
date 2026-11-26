@@ -1,0 +1,11 @@
+<resources>
+    <string name="placeholder_no_data">--</string>
+    <string name="temperature_celsius">%1$d℃</string>
+    <string name="weather_image_description">Weather Image</string>
+    <string name="button_reload">RELOAD</string>
+    <string name="button_next">NEXT</string>
+    <string name="error_dialog_title">Error</string>
+    <string name="error_dialog_message">エラーが発生しました。</string>
+    <string name="error_dialog_reload">Reload</string>
+    <string name="error_dialog_close">Close</string>
+</resources>
