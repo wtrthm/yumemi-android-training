@@ -20,6 +20,7 @@ import kotlinx.serialization.json.Json
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class WeatherTopViewModel @Inject constructor(
@@ -38,6 +39,10 @@ class WeatherTopViewModel @Inject constructor(
                 val response = decodeWeatherResponse(responseJson)
                 _weatherMutableStateFlow.update { it.copy(weather = response) }
             } catch (_: UnknownException) {
+                _weatherMutableStateFlow.update { it.copy(showErrorDialog = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 _weatherMutableStateFlow.update { it.copy(showErrorDialog = true) }
             } finally {
                 _weatherMutableStateFlow.update { it.copy(isLoading = false) }
