@@ -2,15 +2,25 @@ package com.example.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jp.co.yumemi.api.UnknownException
 import jp.co.yumemi.api.YumemiWeather
+import jp.co.yumemi.model.WeatherRequest
+import jp.co.yumemi.model.WeatherResponse
 import jp.co.yumemi.ui.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class WeatherTopViewModel @Inject constructor(
@@ -20,16 +30,22 @@ class WeatherTopViewModel @Inject constructor(
     private val _weatherMutableStateFlow = MutableStateFlow<WeatherState>(value = WeatherState(weather = null, showErrorDialog = false))
     val weatherStateFlow: StateFlow<WeatherState> = _weatherMutableStateFlow.asStateFlow()
 
-    fun reloadWeather(): Unit {
-        try {
-            val weather = yumemiWeather.fetchThrowsWeather()
-            _weatherMutableStateFlow.update {
-                it.copy(weather = weather, showErrorDialog = false)
-            }
-
-        } catch (e: UnknownException) {
-            _weatherMutableStateFlow.update {
-                it.copy(showErrorDialog = true)
+    fun reloadWeather() {
+        viewModelScope.launch(context = Dispatchers.IO) {
+            _weatherMutableStateFlow.update { it.copy(showErrorDialog = false, isLoading = true) }
+            try {
+                val requestJson = createWeatherRequestJson()
+                val responseJson = yumemiWeather.fetchJsonWeatherAsync(requestJson)
+                val response = decodeWeatherResponse(responseJson)
+                _weatherMutableStateFlow.update { it.copy(weather = response) }
+            } catch (_: UnknownException) {
+                _weatherMutableStateFlow.update { it.copy(showErrorDialog = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _weatherMutableStateFlow.update { it.copy(showErrorDialog = true) }
+            } finally {
+                _weatherMutableStateFlow.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -54,7 +70,16 @@ class WeatherTopViewModel @Inject constructor(
         }
     }
 
-    fun dismissErrorDialog(): Unit {
+    fun dismissErrorDialog() {
         _weatherMutableStateFlow.update { it.copy(showErrorDialog = false) }
+    }
+
+    private fun createWeatherRequestJson(): String {
+        val date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"))
+        return Json.encodeToString(WeatherRequest(area = "東京", date = date))
+    }
+
+    private fun decodeWeatherResponse(json: String): WeatherResponse {
+        return Json.decodeFromString<WeatherResponse>(json)
     }
 }

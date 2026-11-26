@@ -1,6 +1,9 @@
 package com.example.ui
 
+import jp.co.yumemi.model.WeatherResponse
+
 data class WeatherState(
-    val weather: String?, // もっと適切な表現方法があります！
+    val weather: WeatherResponse?,
     val showErrorDialog: Boolean,
+    val isLoading: Boolean = false,
 )
